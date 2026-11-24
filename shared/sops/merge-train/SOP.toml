@@ -1,0 +1,74 @@
+# Merge-train — decision-layer SOP (zeroclaw SOP phase 3, 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/merge-train/`
+# and pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.hive]
+#   bus_url = "http://192.0.2.67:5005"
+#   actor_urn = "urn:operator:<configured-actor>"
+#   bearer_token_env = "HIVE_SOP_BEARER_TOKEN"
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#   bearer_token_env = "MNEMOS_SOP_BEARER_TOKEN"
+#
+#   [sop]
+#   approval_mode = "out_of_band_required"
+#   approval_timeout_secs = 900
+#   approval_timeout_action = "cancel"
+#   [sop.approval.groups.ops]
+#   members = ["cli:<operator-os-user>"]
+#
+# Every named policy below needs required_group = "ops" and quorum = 1.
+# The runtime independently requires an out-of-band principal and cancels a
+# waiting doctor/merge-train checkpoint after 900 seconds, even if global
+# timeout configuration is disabled or set to auto_approve. The broker records
+# principal, decision, step, run, and time in the durable gate ledger.
+#
+#   [sop.approval.policies.merge-train-outward]
+#   required_group = "ops"
+#   quorum = 1
+#
+#   [sop.approval.policies.merge-train-escalation]
+#   required_group = "ops"
+#   quorum = 1
+#
+#   [sop.approval.policies.merge-train-execution]
+#   required_group = "ops"
+#   quorum = 1
+#
+# The execution policy gates the manual handoff to the checked Python executor.
+# The other two policies remain independent. `merge-train-outward` gates the public-forge request; an
+# escalation is not an outward action, so it waits under its own policy rather than
+# sharing a gate whose approvals are about leaving the fleet.
+#
+# The DECISION is the deterministic `merge_train.decide` capability over the
+# branch measurements the merge-train engine already computes: bucket, sha, stats,
+# target remote, and the recorded failures for this cycle. It is a pure function.
+#
+# The opt-in is OFF. `opt_in_outward_requests` is an INPUT to the decision, not a
+# setting this SOP reads from anywhere: with it false any push outside GIT-HOST — a
+# GitLab/GitHub one or a private remote — is a recorded `hold` and no outward
+# request is emitted at all.
+# With it true the decision still does not push — it emits a request for the
+# operator to submit through the phase-2 `outward-send` SOP's own gates.
+#
+# `cooldown_secs = 86400` is the daily floor from the same policy; the decision
+# also compares the recorded `last_run_ago_secs`, so a run that arrives early is
+# deferred even if the engine's own timer fired.
+#
+# Nothing in this SOP is deployed or wired to a trigger.
+
+[sop]
+name = "merge-train"
+description = "Decide what merge-train may do with a hive branch: fast-forward GIT-HOST only, hold a human's salvage job, or route a public-forge action outward for approval."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 86400
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"

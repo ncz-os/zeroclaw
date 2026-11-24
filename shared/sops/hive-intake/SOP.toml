@@ -1,0 +1,38 @@
+# Hive job intake — decision-layer SOP (zeroclaw SOP phase 2, 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/hive-intake/` and
+# pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.hive]
+#   bus_url = "http://192.0.2.67:5005"
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#
+#   [sop.approval.policies.hive-intake-spend]
+#   required_group = "release"
+#   quorum = 1
+#
+# The DECISION is the deterministic `hive_intake.decide` capability over the
+# recorded job request. It is a pure function, so the same request always takes
+# the same branch. No model decides whether a job is dispatched.
+#
+# `llm.generate` appears ONCE, as the summariser: it writes what the intake
+# decided and why for the operator. It cannot accept, repair, defer, or reject.
+#
+# Nothing in this SOP is deployed or wired to a trigger. `[[triggers]]` is
+# `manual`: the phase-2 brief puts no live trigger behind any of the four SOPs.
+
+[sop]
+name = "hive-intake"
+description = "Decide whether a job request is accepted, repaired, deferred, rejected, or escalated for the budget, and record the decision."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 0
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"

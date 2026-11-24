@@ -1,0 +1,297 @@
+{
+  "_comment": [
+    "Sanitised replay history of the 2026-10-22 RiskyEats roundup-branch review session.",
+    "Source of rounds 1-5 (read-only, HOST-B ~/Projects/verify-riskyeats-20261022):",
+    "  round 1 = rev-riskyeats.json   round 2 = rev4.json   round 3 = rev6.json",
+    "  round 4 = rev7.json            round 5 = rev8.json",
+    "Round 6 is the Codex gpt-6-sol approve, which ran on HOST-A in",
+    "~/Projects/codex-sol-20261022/out/riskyeats-review.json. That host refused our",
+    "SSH key on 2026-10-22, so round 6 is recorded from the operator's own round",
+    "summary rather than from the review JSON. No finding bodies are carried: the",
+    "titles are shortened from the source findings and the dispositions are the",
+    "verification verdicts recorded during the session.",
+    "The 2026-10-22 run predates the ladder in review_decide.rs. `rung` below is",
+    "the ladder rung each panel most closely matched, not a field the session",
+    "recorded: rounds 1-2 are gemma-anchored (local), rounds 3-5 are exactly the",
+    "flash rung (deepseek-flash + MiniMax-M3.1-Flash), round 6 is codex.",
+    "deepseek_peak is false because deepseek-flash was actually called in rounds",
+    "3-5, which is only possible off-peak."
+  ],
+  "deepseek_peak": false,
+  "rounds": [
+    {
+      "rung": "local",
+      "requested": 3,
+      "reviewers": [
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Emergency roundup suppresses an establishment-scoped closure",
+              "disposition": "fixed"
+            },
+            {
+              "severity": "medium",
+              "title": "Reopen scope test accepts article-wide suppression",
+              "disposition": "fixed"
+            }
+          ]
+        },
+        { "model": "(failed)", "verdict": "failed" },
+        {
+          "model": "MiniMax-M3",
+          "family": "minimax",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Empty scoped news direction enters the announced-closure path",
+              "disposition": "fixed"
+            },
+            {
+              "severity": "high",
+              "title": "The establishment-specific closure branch is unreachable",
+              "disposition": "fixed"
+            },
+            {
+              "severity": "high",
+              "title": "One venue's permanence claim disables protection for every venue",
+              "disposition": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "local",
+      "requested": 3,
+      "reviewers": [
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "critical",
+              "title": "Missing re module import for the new news regexes",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "high",
+              "title": "Off-by-one error in clause iteration",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "medium",
+              "title": "Potential IndexError in _news_clause_end",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        { "model": "(failed)", "verdict": "failed" },
+        {
+          "model": "MiniMax-M3.1-Flash-Preview",
+          "family": "minimax",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Opposing Google closure counted as corroboration for openings",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "medium",
+              "title": "Four-token cap can miss the business name preceding a disposition",
+              "disposition": "disproved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "flash",
+      "requested": 3,
+      "reviewers": [
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "critical",
+              "title": "Undefined constants used by the news clause helpers",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "critical",
+              "title": "Bitwise AND used for set intersection in the closure guard",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "deepseek-flash",
+          "family": "deepseek",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Name-span locality skip is inverted and drops the venue name",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "low",
+              "title": "_announced treats an empty direction as a skip",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Off-by-one error in clause iteration",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "medium",
+              "title": "Undefined constants used by the news clause helpers",
+              "disposition": "disproved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "flash",
+      "requested": 3,
+      "reviewers": [
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "critical",
+              "title": "Potential infinite loop in _news_clauses",
+              "disposition": "fixed"
+            },
+            {
+              "severity": "high",
+              "title": "Missing re module import for the new news regexes",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "medium",
+              "title": "Undefined function _news_text_tokens in the permanence check",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "deepseek-flash",
+          "family": "deepseek",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "News reopen detection is article-wide, defeating establishment scoping",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "low",
+              "title": "A private helper is imported across modules",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "MiniMax-M3.1-Flash-Preview",
+          "family": "minimax",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Same-article rows for different venues are treated as duplicates",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "low",
+              "title": "The mixed-roster frame test omits the permanent-closure assertion",
+              "disposition": "disproved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "flash",
+      "requested": 3,
+      "reviewers": [
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "critical",
+              "title": "Potential infinite loop in _news_clauses",
+              "disposition": "fixed"
+            },
+            {
+              "severity": "high",
+              "title": "Missing re module import for the new news regexes",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "deepseek-flash",
+          "family": "deepseek",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "_news_name_span_before returns an empty span and the disposition is silently dropped",
+              "disposition": "fixed"
+            },
+            {
+              "severity": "low",
+              "title": "Empty-string direction is overloaded to mean both reopened and unclassifiable",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "MiniMax-M3.1-Flash-Preview",
+          "family": "minimax",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "Operator verification can falsely corroborate a closure",
+              "disposition": "disproved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "codex",
+      "requested": 1,
+      "reviewers": [
+        {
+          "model": "gpt-6-sol",
+          "family": "openai/codex",
+          "verdict": "approve"
+        }
+      ]
+    }
+  ]
+}

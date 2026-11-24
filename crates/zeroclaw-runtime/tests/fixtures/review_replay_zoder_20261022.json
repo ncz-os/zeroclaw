@@ -1,0 +1,116 @@
+{
+  "_comment": [
+    "Sanitised replay history of the 2026-10-22 zoder integration review session.",
+    "Source of round 1 (read-only, HOST-B ~/Projects/zoder-fixes-20261021/integrate/rev-integ.json):",
+    "gemma4-31b, nvidia/nemotron-3-ultra-550b-a55b and MiniMax-M3.1-Flash-Preview,",
+    "all request_changes, 3 requested / 3 returned.",
+    "Rounds 2 and 3 are the Codex gpt-6-sol rounds, which ran on HOST-A in",
+    "~/Projects/codex-sol-20261022/out/zoder-review*.json. That host refused our SSH",
+    "key on 2026-10-22, so they are recorded from the operator's own round summary:",
+    "one request_changes round whose blocking finding was the sandbox gate, then an",
+    "approve. No finding bodies are carried.",
+    "The 2026-10-22 run predates the ladder in review_decide.rs. Round 1's panel",
+    "(nemotron + gemma + MiniMax-M3.1-Flash) spans rungs; `rung` records the rung",
+    "the panel most closely matched. deepseek_peak is false (deepseek was not",
+    "called; the window was off-peak)."
+  ],
+  "deepseek_peak": false,
+  "rounds": [
+    {
+      "rung": "flash",
+      "requested": 3,
+      "reviewers": [
+        {
+          "model": "gemma4-31b",
+          "family": "google/gemma",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "critical",
+              "title": "Incorrect closing-parenthesis detection in parse_stat",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "high",
+              "title": "Race condition in the write_daemon_record lock fallback",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "low",
+              "title": "read_daemon_identity sleeps 10ms per poll",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "nvidia/nemotron-3-ultra-550b-a55b",
+          "family": "nvidia/nemotron",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "critical",
+              "title": "Daemon exemption spares any process running the zeroclaw binary",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "high",
+              "title": "libc_sigterm and libc_sigkill are called as functions",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "medium",
+              "title": "pidfd_send_signal is called with the wrong syscall signature",
+              "disposition": "disproved"
+            }
+          ]
+        },
+        {
+          "model": "MiniMax-M3.1-Flash-Preview",
+          "family": "minimax",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "The moved closure is reused by write_daemon_record",
+              "disposition": "disproved"
+            },
+            {
+              "severity": "medium",
+              "title": "Pending-session selection silently drops sessions beyond the newest eight",
+              "disposition": "disproved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "codex",
+      "requested": 1,
+      "reviewers": [
+        {
+          "model": "gpt-6-sol",
+          "family": "openai/codex",
+          "verdict": "request_changes",
+          "findings": [
+            {
+              "severity": "high",
+              "title": "The sandbox gate blocks the integration diff",
+              "disposition": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rung": "codex",
+      "requested": 1,
+      "reviewers": [
+        {
+          "model": "gpt-6-sol",
+          "family": "openai/codex",
+          "verdict": "approve"
+        }
+      ]
+    }
+  ]
+}

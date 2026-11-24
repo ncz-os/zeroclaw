@@ -1,0 +1,38 @@
+# Fleet hygiene response — decision-layer SOP (zeroclaw SOP phase 2, 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/fleet-hygiene/`
+# and pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.hive]
+#   bus_url = "http://192.0.2.67:5005"
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#
+#   [sop.approval.policies.fleet-hygiene-destructive]
+#   required_group = "ops"
+#   quorum = 1
+#
+# The DECISION is the deterministic `fleet_hygiene.decide` capability over the
+# recorded host report. It is a pure function, so the same report always yields
+# the same ordered action list. No model decides whether a host is reaped.
+#
+# `llm.generate` appears ONCE, as the summariser: it writes the action list for
+# the operator. It cannot dispatch a reaper, reap a PID, or change a severity.
+#
+# Nothing in this SOP is deployed or wired to a trigger. `[[triggers]]` is
+# `manual`: the phase-2 brief puts no live trigger behind any of the four SOPs.
+
+[sop]
+name = "fleet-hygiene"
+description = "Decide the disk, tmpfs, leaked-process and zoder-pin responses for a host report, and record the actions."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 0
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"

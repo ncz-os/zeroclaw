@@ -1,0 +1,39 @@
+# Review escalation — decision-layer pilot (zeroclaw SOP spike 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/review-escalation/`
+# and pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.hive]
+#   bus_url = "http://192.0.2.67:5005"
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#
+#   [sop.approval.policies.codex-escalation]
+#   required_group = "release"
+#   quorum = 1
+#
+# The DECISION is the deterministic `review.decide` capability over the recorded
+# review history (policy: a failed/empty/truncated/partial round is never an
+# approval; approval needs structured approve verdicts from two model families in
+# one round, or one Codex approve once Codex was reached by escalation; three
+# consecutive rounds of new blocking findings with the previous rounds' blocking
+# findings disproved or fixed escalates one rung; two failed rounds on a rung
+# escalates one rung). No model chooses the branch.
+#
+# `llm.generate` appears once, as a summary for humans. It cannot decide, approve,
+# escalate or dispatch.
+
+[sop]
+name = "review-escalation"
+description = "Decide whether a structured review approves, needs another round, escalates a rung, or needs the operator, and record the decision."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 0
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"

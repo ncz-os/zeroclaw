@@ -1,0 +1,36 @@
+# Outward-send approval — decision-layer SOP (zeroclaw SOP phase 2, 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/outward-send/` and
+# pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#
+#   [sop.approval.policies.outward-send]
+#   required_group = "release"
+#   quorum = 1
+#
+# The DECISION is the deterministic `outward_send.decide` capability over the
+# recorded gate results. It is a pure function, so the same request always takes
+# the same branch. No model chooses whether the text goes out.
+#
+# `llm.generate` appears ONCE, on the DRAFT path only, for `email` and
+# `lkml_reply`: it drafts the text a human then reads and approves. It cannot
+# approve, clear a gate, or send.
+#
+# Nothing in this SOP is deployed or wired to a trigger. `[[triggers]]` is
+# `manual`: the phase-2 brief puts no live trigger behind any of the four SOPs.
+
+[sop]
+name = "outward-send"
+description = "Decide whether a prepared outward action may be sent, held, or needs the operator, and record the decision."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 0
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"

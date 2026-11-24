@@ -1,0 +1,40 @@
+# RiskyEats editorial policy — decision-layer SOP (zeroclaw SOP phase 2, 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/riskyeats-editorial/`
+# and pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#
+#   [sop.approval.policies.riskyeats-editorial]
+#   required_group = "release"
+#   quorum = 1
+#
+# The DECISION is the deterministic `riskyeats_editorial.decide` capability over
+# the recorded evidence rows. It is a pure function, so the same evidence always
+# yields the same decision. No model decides what RiskyEats may publish.
+#
+# `llm.generate` appears ONCE, as the summariser: it writes the decision for the
+# operator. It cannot publish, demote, hold, or approve.
+#
+# This SOP DECIDES and RECORDS. It does not replace the pipeline's code-level
+# guards: they stay exactly where they are, and this SOP never writes production
+# data. A production-data change or ledger supersession it clears still needs the
+# operator's `approval` step, with the pipeline running unchanged behind it.
+#
+# Nothing in this SOP is deployed or wired to a trigger. `[[triggers]]` is
+# `manual`: the phase-2 brief puts no live trigger behind any of the four SOPs.
+
+[sop]
+name = "riskyeats-editorial"
+description = "Decide whether a candidate RiskyEats item may be published, demoted, held, or needs the operator, and record the decision."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 0
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"

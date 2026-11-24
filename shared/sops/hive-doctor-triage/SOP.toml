@@ -1,0 +1,65 @@
+# Hive doctor triage — decision-layer SOP (zeroclaw SOP phase 3, 2026-10-22).
+#
+# Install by copying this directory into `<install>/shared/sops/hive-doctor-triage/`
+# and pointing `[sop] sops_dir` at `shared/sops`. Requires, in config:
+#
+#   [sop.hive]
+#   bus_url = "http://192.0.2.67:5005"
+#   actor_urn = "urn:operator:<configured-actor>"
+#   bearer_token_env = "HIVE_SOP_BEARER_TOKEN"
+#
+#   [sop.mnemos]
+#   endpoint = "http://<mnemos-host>"
+#   bearer_token_env = "MNEMOS_SOP_BEARER_TOKEN"
+#
+#   [sop]
+#   approval_mode = "out_of_band_required"
+#   approval_timeout_secs = 900
+#   approval_timeout_action = "cancel"
+#   [sop.approval.groups.ops]
+#   members = ["cli:<operator-os-user>"]
+#
+# Every named policy below needs required_group = "ops" and quorum = 1.
+# The runtime independently requires an out-of-band principal and cancels a
+# waiting doctor/merge-train checkpoint after 900 seconds, even if global
+# timeout configuration is disabled or set to auto_approve. The broker records
+# principal, decision, step, run, and time in the durable gate ledger.
+#
+#   [sop.approval.policies.hive-doctor-destructive]
+#   required_group = "ops"
+#   quorum = 1
+#
+#   [sop.approval.policies.hive-doctor-escalation]
+#   required_group = "ops"
+#   quorum = 1
+#
+# The DECISION is the deterministic `hive_doctor_triage.decide` capability over
+# the facts the doctor already records: signature class, cluster count, loop
+# count, retry budget, owner/project lane, and the fleet restart allowlist. It is
+# a pure function, so the same facts always yield the same action.
+#
+# `llm.generate` appears ONCE, as the summariser, and the model's proposed action
+# reaches the decision only as a recorded string and number. No signature class's
+# allowlist contains a destructive action, so no model output can produce a purge
+# or a restart at any confidence.
+#
+# Execution is the doctor's existing Python executor, reached through
+# `hive.job_create`. This SOP runs no shell.
+#
+# Nothing in this SOP is deployed or wired to a trigger. `[[triggers]]` is
+# `manual`: the migration plan is shadow mode first (see
+# `docs/sop/hive-adapters-and-review-escalation.md` §8.4), not a live cutover.
+
+[sop]
+name = "hive-doctor-triage"
+description = "Decide what the Hive doctor must do about a failed job or failed cluster, gate the destructive actions, and record the decision."
+version = "0.1.0"
+deterministic = true
+cooldown_secs = 0
+max_concurrent = 1
+admission_policy = "hold"
+max_pending_approvals = 4
+agent = "default"
+
+[[triggers]]
+type = "manual"
