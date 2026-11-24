@@ -19,7 +19,7 @@
 //!    policy, and no model step can dispatch, approve, purge, push or send.
 //! 4. **The shape of the decision is what the policy needs it to be.** The
 //!    triage SOP's destructive port is reached only by `requires_approval`, and
-//!    the merge-train SOP's write step names GIT-HOST and nothing else.
+//!    the merge-train SOP's write step names GIT_HOST and nothing else.
 //! 5. **Nothing is live.** Every trigger is `manual`.
 //!
 //! The bug this file exists to prevent, from phase 2's review round 1: a decision
@@ -724,7 +724,7 @@ fn merge_train_routes_every_decision_to_its_port() {
     let cases: Vec<(Value, &str)> = vec![
         (
             json!({
-                "decision": {"decision": "fast_forward", "sha": "abc", "target": "git-host"},
+                "decision": {"decision": "fast_forward", "sha": "abc", "target": "git_host"},
                 "needs_dispatch": true, "needs_outward_send": false
             }),
             "fast_forward",
@@ -803,7 +803,7 @@ fn merge_train_routes_every_decision_to_its_port() {
         );
         assert!(
             !ports.contains(&"fast_forward".to_string()),
-            "an invented decision carrying {flags} reached the GIT-HOST write: {ports:?}"
+            "an invented decision carrying {flags} reached the GIT_HOST write: {ports:?}"
         );
         assert!(
             !ports.contains(&"outward".to_string()),
@@ -823,7 +823,7 @@ fn merge_train_routes_every_decision_to_its_port() {
     );
 }
 
-/// The write step names GIT-HOST and nothing else, and the outward step does not
+/// The write step names GIT_HOST and nothing else, and the outward step does not
 /// push.
 #[test]
 fn merge_train_writes_to_argonas_only() {
@@ -832,8 +832,8 @@ fn merge_train_writes_to_argonas_only() {
     assert_eq!(write.kind, SopStepKind::Checkpoint);
     let body = write.body.to_ascii_lowercase();
     assert!(
-        body.contains("git-host"),
-        "the write step must name GIT-HOST: {}",
+        body.contains("git_host"),
+        "the write step must name GIT_HOST: {}",
         write.body
     );
     // "forge" is deliberately NOT in this list: a write step that says "do not push
@@ -1086,7 +1086,7 @@ fn the_merge_train_outward_step_is_a_gate_that_never_reaches_the_write() {
             .is_some_and(|tags| tags.iter().any(|tag| tag.as_str() == Some("outward-send"))),
         "{with}"
     );
-    // No other path may reach it: an escalation, a hold or the GIT-HOST write must
+    // No other path may reach it: an escalation, a hold or the GIT_HOST write must
     // not be able to authorise a request for a forge.
     for entry in [2, 4] {
         assert!(
@@ -1156,7 +1156,7 @@ fn every_sop_records_its_decision_through_mnemos() {
 
 /// **The `quiet` port's guard is the invariant it assumes.** `quiet` is guarded on
 /// `needs_dispatch == "false"` because only a fast-forward sets it true — and a
-/// `hold` or `defer` that ever set it true would be routed to the GIT-HOST write
+/// `hold` or `defer` that ever set it true would be routed to the GIT_HOST write
 /// instead of the summary. The capability says so; the SOP depends on it; so it is
 /// asserted over the whole matrix through the engine's own evaluator.
 #[test]
@@ -1167,7 +1167,7 @@ fn only_a_fast_forward_reaches_the_argonas_write() {
 
     let sop = sop("merge-train");
     for bucket in TrainBucket::ALL {
-        for target in ["git-host", "gitlab.com", "private.internal", "some-remote"] {
+        for target in ["git_host", "gitlab.com", "private.internal", "some-remote"] {
             for opens_mr in [false, true] {
                 for opt_in in [false, true] {
                     for failures in [Vec::new(), vec!["GLTOK is not set".to_string()]] {
@@ -1205,7 +1205,7 @@ fn only_a_fast_forward_reaches_the_argonas_write() {
                                 port.as_deref(),
                                 Some("fast_forward"),
                                 "{bucket} to {target} (mr={opens_mr}, opt_in={opt_in}) reached \
-                                 the GIT-HOST write without a fast-forward: {payload:?}"
+                                 the GIT_HOST write without a fast-forward: {payload:?}"
                             );
                         }
                     }
@@ -1244,7 +1244,7 @@ fn a_payload_cannot_reach_the_write_or_the_outward_gate_by_lying_about_a_flag() 
                 let ports = matched_ports(&sop, 1, payload.clone());
                 assert!(
                     !ports.contains(&"fast_forward".to_string()),
-                    "{payload} reached the GIT-HOST write: {ports:?}"
+                    "{payload} reached the GIT_HOST write: {ports:?}"
                 );
                 assert!(
                     !ports.contains(&"outward".to_string()),
@@ -1275,7 +1275,7 @@ fn a_fast_forward_with_no_sha_never_reaches_the_write() {
             repo: "r".into(),
             branch: "hive/x".into(),
             bucket: TrainBucket::FastForward,
-            target: TrainTarget::parse("git-host"),
+            target: TrainTarget::parse("git_host"),
             sha: sha.to_string(),
             opens_mr: false,
             ahead: 1,
@@ -1358,7 +1358,7 @@ fn the_executor_job_carries_the_decided_action() {
                 "loop_window_secs": 1800,
                 "retry_budget": {"limit": 3, "used": 0},
                 "lane": {"owner": "zeroclaw", "project": "zeroclaw", "protected": false},
-                "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+                "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
                 "submitter_urn": "urn:agent:hive",
                 "head_branch": "hive/doctor-1234"
             }}),
@@ -1487,7 +1487,7 @@ fn each_sops_declared_input_contract_accepts_the_payload_its_capability_reads() 
                     "loop_window_secs": 1800,
                     "retry_budget": {"limit": 3, "used": 3},
                     "lane": {"owner": "riskyeats", "project": "riskyeats", "protected": true},
-                    "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+                    "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
                     "job_id": "job-1",
                     "submitter_urn": "urn:agent:hive",
                     "head_branch": "hive/doctor-job-1",
@@ -1512,7 +1512,7 @@ fn each_sops_declared_input_contract_accepts_the_payload_its_capability_reads() 
                     "repo": "graeae-hive",
                     "branch": "hive/wip-2026-10-22",
                     "bucket": "fast_forward",
-                    "target": "git-host",
+                    "target": "git_host",
                     "sha": "abc123",
                     "opens_mr": false,
                     "ahead": 3,
@@ -1605,7 +1605,7 @@ fn the_named_cases_hold_through_the_capability_registry() {
         "loop_window_secs": 1800,
         "retry_budget": {"limit": 3, "used": 0},
         "lane": {"owner": "zeroclaw", "project": "zeroclaw", "protected": false},
-        "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+        "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
         "submitter_urn": "urn:agent:hive",
         "head_branch": "hive/doctor-job-1",
         "llm": {"action": "cancel_jobs", "confidence": 0.3, "diagnosis": "malformed"}
@@ -1625,7 +1625,7 @@ fn the_named_cases_hold_through_the_capability_registry() {
         "loop_window_secs": 1800,
         "retry_budget": {"limit": 3, "used": 0},
         "lane": {"owner": "riskyeats", "project": "riskyeats", "protected": true},
-        "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+        "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
         "submitter_urn": "urn:agent:hive",
         "head_branch": "hive/doctor-job-1"
     }));
@@ -1643,7 +1643,7 @@ fn the_named_cases_hold_through_the_capability_registry() {
         "signature": {"class": "transient"},
         "retry_budget": {"limit": 3, "used": 0},
         "lane": {"owner": "zeroclaw", "project": "zeroclaw", "protected": false},
-        "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+        "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
         "submitter_urn": "urn:agent:hive",
         "head_branch": "hive/doctor-job-1"
     }));
@@ -1661,7 +1661,7 @@ fn the_named_cases_hold_through_the_capability_registry() {
         "loop_window_secs": 1800,
         "retry_budget": {"limit": 3, "used": 0},
         "lane": {"owner": "zeroclaw", "project": "zeroclaw", "protected": false},
-        "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+        "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
         "submitter_urn": "urn:agent:hive",
         "head_branch": "hive/doctor-job-1"
     }));
@@ -1685,7 +1685,7 @@ fn an_outward_decision_never_carries_both_flags() {
 
     let sop = sop("merge-train");
     for bucket in TrainBucket::ALL {
-        for target in ["git-host", "gitlab.com", "private.internal"] {
+        for target in ["git_host", "gitlab.com", "private.internal"] {
             for opt_in in [false, true] {
                 let record = TrainRecord {
                     repo: "r".into(),
@@ -1746,7 +1746,7 @@ fn an_outward_decision_never_carries_both_flags() {
     // is the one that means it. That is the invariant the SOP's routing note rests
     // on, so it is asserted rather than assumed.
     for bucket in TrainBucket::ALL {
-        for target in ["git-host", "gitlab.com"] {
+        for target in ["git_host", "gitlab.com"] {
             for opt_in in [false, true] {
                 let record = TrainRecord {
                     repo: "r".into(),
@@ -1856,7 +1856,7 @@ fn every_field_a_decision_reads_is_declared_in_its_step_input() {
             repo: "r".to_string(),
             branch: "hive/x".to_string(),
             bucket: TrainBucket::Done,
-            target: TrainTarget::parse("git-host"),
+            target: TrainTarget::parse("git_host"),
             sha: "abc".to_string(),
             opens_mr: false,
             ahead: 1,

@@ -954,7 +954,7 @@ fn each_sops_declared_input_contract_accepts_the_payload_its_capability_reads() 
             1,
             "fleet_hygiene.decide",
             json!({
-                "host": "host-a",
+                "host": "host_a",
                 "disk_used_fraction": 0.86,
                 "tmpfs_build_mounts": ["/tmp"],
                 "leaked": [{"pid": 101, "workspace": "/gone", "workspace_deleted": true,

@@ -9,14 +9,14 @@
 //!
 //! 1. **Required clauses.** The brief must state, and the checker must find,
 //!    every clause in [`REQUIRED_CLAUSES`]: work only in the job workspace or a
-//!    new `~/Projects` dir; push only to GIT-HOST; no GitHub/GitLab/PR actions;
+//!    new `~/Projects` dir; push only to GIT_HOST; no GitHub/GitLab/PR actions;
 //!    never `git add -A`; never `git stash`; structured zoder APPROVE; author
 //!    Jason Perlow with no AI attribution. A missing clause is `repair`, naming
 //!    exactly which ones — never a silent accept.
 //! 2. **`build` jobs need `eligible_kinds = ["zeroclaw"]`.** A build job
 //!    without it is `repair`: it is a missing clause in the request, not a
 //!    rejected project.
-//! 3. **RiskyEats jobs are never eligible on HOST-C and never run the
+//! 3. **RiskyEats jobs are never eligible on HOST_C and never run the
 //!    pipeline/publish.** Either is `reject` — the request as written cannot
 //!    become a job.
 //! 4. **DeepSeek-preferring jobs are deferred during the UTC peak windows**
@@ -53,7 +53,7 @@ pub const SPEND_ESCALATION_FRACTION: f64 = 0.70;
 pub const SPEND_ESCALATION_USD: f64 = WEEKLY_PAID_BUDGET_USD * SPEND_ESCALATION_FRACTION;
 
 /// The host the pipeline must never run a RiskyEats job on.
-pub const RISKYEATS_FORBIDDEN_HOST: &str = "HOST-C";
+pub const RISKYEATS_FORBIDDEN_HOST: &str = "HOST_C";
 
 /// The `eligible_kinds` a `build` job must carry.
 pub const REQUIRED_BUILD_ELIGIBLE_KIND: &str = "zeroclaw";
@@ -62,7 +62,7 @@ pub const REQUIRED_BUILD_ELIGIBLE_KIND: &str = "zeroclaw";
 /// lists them in, so the operator sees the same list every time.
 pub const REQUIRED_CLAUSES: &[&str] = &[
     "work only in the job workspace or a new ~/Projects dir",
-    "push only to GIT-HOST",
+    "push only to GIT_HOST",
     "no GitHub/GitLab/PR actions",
     "never git add -A",
     "never git stash",
@@ -239,7 +239,7 @@ impl JobRequest {
         self.project.trim().eq_ignore_ascii_case("RiskyEats")
     }
 
-    /// Whether the job is restricted away from HOST-C by rule 3.
+    /// Whether the job is restricted away from HOST_C by rule 3.
     pub fn is_eligible_on_argos(&self) -> bool {
         self.eligible_hosts.as_deref().is_some_and(|hosts| {
             hosts
@@ -338,7 +338,7 @@ pub fn decide(request: &JobRequest, now: UtcNow) -> IntakeDecision {
         };
     }
 
-    // Rule 3: both halves are rejections. A RiskyEats job on HOST-C, or a
+    // Rule 3: both halves are rejections. A RiskyEats job on HOST_C, or a
     // RiskyEats job that runs the pipeline/publish, cannot be repaired into
     // something that is allowed.
     if request.is_riskyeats() {
@@ -536,7 +536,7 @@ mod tests {
             eligible_kinds: None,
             eligible_hosts: None,
             preferred_models: None,
-            brief: "Work in the job workspace. Push only to GIT-HOST. Never git stash.".to_string(),
+            brief: "Work in the job workspace. Push only to GIT_HOST. Never git stash.".to_string(),
             description: Some("implement the four decision SOPs".to_string()),
             clauses: ClauseFindings::all(),
             weekly_paid_usd: 0.0,
@@ -571,7 +571,7 @@ mod tests {
                 "work only in the job workspace or a new ~/Projects dir",
                 |c| c.workspace_only = false,
             ),
-            ("push only to GIT-HOST", |c| c.argonas_push_only = false),
+            ("push only to GIT_HOST", |c| c.argonas_push_only = false),
             ("no GitHub/GitLab/PR actions", |c| {
                 c.no_forge_pr_actions = false
             }),
@@ -689,14 +689,14 @@ mod tests {
 
         riskyeats.eligible_hosts = Some(vec![RISKYEATS_FORBIDDEN_HOST.to_string()]);
         let IntakeDecision::Reject { reason } = decide(&riskyeats, off_peak()) else {
-            panic!("a RiskyEats job on HOST-C must be rejected");
+            panic!("a RiskyEats job on HOST_C must be rejected");
         };
         assert!(
-            reason.contains("HOST-C"),
-            "the rejection must name HOST-C: {reason}"
+            reason.contains("HOST_C"),
+            "the rejection must name HOST_C: {reason}"
         );
 
-        // Off HOST-C and not RiskyEats, the same host is fine.
+        // Off HOST_C and not RiskyEats, the same host is fine.
         let mut other = request();
         other.eligible_hosts = Some(vec![RISKYEATS_FORBIDDEN_HOST.to_string()]);
         assert!(matches!(

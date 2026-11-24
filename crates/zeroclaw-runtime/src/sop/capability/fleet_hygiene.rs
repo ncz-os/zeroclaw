@@ -445,7 +445,7 @@ mod tests {
 
     fn report() -> HostReport {
         HostReport {
-            host: "host-a".to_string(),
+            host: "host_a".to_string(),
             disk_used_fraction: 0.10,
             tmpfs_build_mounts: Vec::new(),
             leaked: Vec::new(),
@@ -487,7 +487,7 @@ mod tests {
         assert!(!decision.requires_approval);
         assert!(!decision.needs_dispatch);
         assert!(!decision.requires_operator);
-        assert_eq!(decision.host, "host-a");
+        assert_eq!(decision.host, "host_a");
     }
 
     /// Rule 1, both thresholds and both boundaries.
@@ -819,13 +819,13 @@ mod tests {
     fn capability_decides_from_a_piped_report() {
         let input = json!({
             "input": {
-                "host": "host-b",
+                "host": "host_b",
                 "disk_used_fraction": 0.71
             }
         });
         let out = FleetHygieneDecideCapability.execute(ctx(), input).unwrap();
         assert!(out.success, "expected success, got {out:?}");
-        assert_eq!(out.output["host"], "host-b");
+        assert_eq!(out.output["host"], "host_b");
         assert_eq!(out.output["actions"][0]["action"], "reap_scratch");
         assert_eq!(out.output["requires_approval"], true);
     }

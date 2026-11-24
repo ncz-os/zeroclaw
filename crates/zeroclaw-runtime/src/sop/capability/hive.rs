@@ -802,7 +802,7 @@ mod tests {
             "project": "riskyeats",
             "repo": "acme/riskyeats",
             "base_branch": "main",
-            "eligible_hosts": ["host-b"],
+            "eligible_hosts": ["host_b"],
             "preferred_models": ["MiniMax-M3.1-Flash-Preview"],
             "input": {"submitter_urn": "urn:hive:claude-code:jason", "head_branch": "feat/x"}
         })
@@ -838,7 +838,7 @@ mod tests {
         assert_eq!(request.submitter_urn, "urn:hive:claude-code:jason");
         assert_eq!(
             request.eligible_hosts,
-            Some(vec!["host-b".to_string()]),
+            Some(vec!["host_b".to_string()]),
             "eligible_hosts must reach the bus verbatim"
         );
         assert_eq!(
@@ -900,7 +900,7 @@ mod tests {
 
     #[test]
     fn create_rejects_a_malformed_eligibility_list_before_posting() {
-        for bad in [json!("host-b"), json!([1, 2]), json!([""])] {
+        for bad in [json!("host_b"), json!([1, 2]), json!([""])] {
             let bus = RecordingBus::ok();
             let mut input = authored();
             input
@@ -1153,7 +1153,7 @@ mod tests {
             repo: "acme/riskyeats".into(),
             head_branch: "feat/x".into(),
             base_branch: Some("main".into()),
-            eligible_hosts: Some(vec!["host-b".into()]),
+            eligible_hosts: Some(vec!["host_b".into()]),
             preferred_models: None,
             eligible_kinds: None,
             description: Some("do the thing".into()),

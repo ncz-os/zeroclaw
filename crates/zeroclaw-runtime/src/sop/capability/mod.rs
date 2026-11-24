@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn every_decision_resolves_the_shape_the_engine_actually_sends() {
         // fleet_hygiene: the report IS the payload. No wrapper.
-        let report = json!({"host": "host-a", "disk_used_fraction": 0.9});
+        let report = json!({"host": "host_a", "disk_used_fraction": 0.9});
         let out = super::fleet_hygiene::FleetHygieneDecideCapability
             .execute(
                 super::types::CapabilityContext {
@@ -143,7 +143,7 @@ mod tests {
             )
             .unwrap();
         assert!(out.success, "a bare host report must resolve: {out:?}");
-        assert_eq!(out.output["host"], "host-a");
+        assert_eq!(out.output["host"], "host_a");
         assert_eq!(out.output["actions"][0]["action"], "alert_operator");
 
         // A wrapper it does not carry is not silently tolerated.

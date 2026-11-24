@@ -323,7 +323,7 @@ impl HostHealth {
     /// The blocklist wins over the allowlist, which is the shape of the doctor's
     /// `RESTART_BLOCKED_HOSTS`: a host can be in both (that is what a stale
     /// allowlist looks like) and must not be restarted. The name is the doctor's
-    /// target host; this is where the prompt offering `host-e` as a restart
+    /// target host; this is where the prompt offering `host_e` as a restart
     /// target while `FLEET_HOSTS` did not list it gets stopped — a host that is
     /// not in the allowlist is refused, not treated as unknown-and-therefore-fine.
     pub fn may_restart(&self, host: &str) -> bool {
@@ -1062,8 +1062,8 @@ mod tests {
 
     fn hosts() -> HostHealth {
         HostHealth {
-            restart_allowed: vec!["host-a".to_string(), "host-b".to_string()],
-            restart_blocked: vec!["host-c".to_string(), "host-d".to_string()],
+            restart_allowed: vec!["host_a".to_string(), "host_b".to_string()],
+            restart_blocked: vec!["host_c".to_string(), "host_d".to_string()],
         }
     }
 
@@ -1088,7 +1088,7 @@ mod tests {
                 max: 20,
             }),
             known(TriageAction::RestartService {
-                host: "host-a".to_string(),
+                host: "host_a".to_string(),
                 service: "zeroclaw-worker@1.service".to_string(),
             }),
         ] {
@@ -1217,7 +1217,7 @@ mod tests {
                 job_id: "dead-1".to_string(),
             },
             TriageAction::RestartService {
-                host: "host-a".to_string(),
+                host: "host_a".to_string(),
                 service: "zeroclaw-doctor.service".to_string(),
             },
         ] {
@@ -1288,13 +1288,13 @@ mod tests {
     }
 
     /// A restart whose host is not in the recorded allowlist is refused — the
-    /// `host-e` shape, where the prompt offered a host the fleet table did not
+    /// `host_e` shape, where the prompt offered a host the fleet table did not
     /// have. An absent allowlist means no host at all.
     #[test]
     fn a_restart_outside_the_recorded_allowlist_escalates() {
         let mut record = facts();
         record.signature = known(TriageAction::RestartService {
-            host: "host-e".to_string(),
+            host: "host_e".to_string(),
             service: "zeroclaw-worker@1.service".to_string(),
         });
         record.hosts = hosts();
@@ -1302,25 +1302,25 @@ mod tests {
         assert_eq!(refused.decision, TriageOutcome::Escalate);
         assert_eq!(refused.rule, TriageRule::HostNotAllowed);
         assert!(
-            refused.reason.unwrap().contains("host-e"),
+            refused.reason.unwrap().contains("host_e"),
             "the escalation names the host"
         );
 
-        // Blocked wins over allowed, so a stale allowlist cannot re-open HOST-C.
+        // Blocked wins over allowed, so a stale allowlist cannot re-open HOST_C.
         record.signature = known(TriageAction::RestartService {
-            host: "host-c".to_string(),
+            host: "host_c".to_string(),
             service: "zeroclaw-worker@1.service".to_string(),
         });
         record.hosts = HostHealth {
-            restart_allowed: vec!["host-c".to_string(), "host-e".to_string()],
-            restart_blocked: vec!["host-c".to_string()],
+            restart_allowed: vec!["host_c".to_string(), "host_e".to_string()],
+            restart_blocked: vec!["host_c".to_string()],
         };
         assert_eq!(decide(&record).rule, TriageRule::HostNotAllowed);
 
         // A host that IS allowed restarts.
         record.hosts = hosts();
         record.signature = known(TriageAction::RestartService {
-            host: "HOST-A".to_string(),
+            host: "HOST_A".to_string(),
             service: "zeroclaw-doctor.service".to_string(),
         });
         let allowed = decide(&record);
@@ -1697,9 +1697,9 @@ mod tests {
         assert!(!health.may_restart(""));
         assert!(!health.may_restart("   "));
         assert!(!health.may_restart("nowhere"));
-        assert!(health.may_restart("host-a"));
-        assert!(health.may_restart("  HOST-A  "));
-        assert!(!HostHealth::default().may_restart("host-a"));
+        assert!(health.may_restart("host_a"));
+        assert!(health.may_restart("  HOST_A  "));
+        assert!(!HostHealth::default().may_restart("host_a"));
     }
 
     /// `no_action` is a real decision: it closes the triage and dispatches nobody.
@@ -1859,7 +1859,7 @@ mod tests {
             "loop_window_secs": 1800,
             "retry_budget": {"limit": 3, "used": 0},
             "lane": {"owner": "zeroclaw", "project": "zeroclaw", "protected": false},
-            "hosts": {"restart_allowed": ["host-a"], "restart_blocked": ["host-c"]},
+            "hosts": {"restart_allowed": ["host_a"], "restart_blocked": ["host_c"]},
             "submitter_urn": "urn:agent:hive",
             "head_branch": "hive/doctor-job-1"
         });

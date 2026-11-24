@@ -17,8 +17,8 @@
 //! 2. **A repository that failed this cycle is not pushed to.** Its recorded
 //!    failure travels through to the output, so the reason is in the record
 //!    rather than in a timer warning.
-//! 3. **GIT-HOST is the only remote merge-train may write to directly.** A
-//!    fast-forward to GIT-HOST is `fast_forward` and needs nobody's approval. Any
+//! 3. **GIT_HOST is the only remote merge-train may write to directly.** A
+//!    fast-forward to GIT_HOST is `fast_forward` and needs nobody's approval. Any
 //!    other remote is an **outward action**: it is emitted as a request for the
 //!    phase-2 `outward_send` SOP, which requires operator approval. This decision
 //!    never emits "push to gitlab"; it emits "this would be outward".
@@ -49,7 +49,7 @@ use super::types::{CapabilityContext, CapabilityInfo, CapabilityResult, SopCapab
 pub const MIN_INTERVAL_SECS: f64 = 86_400.0;
 
 /// The remote the merge-train may write to without an operator in the loop.
-pub const CANONICAL_REMOTE: &str = "git-host";
+pub const CANONICAL_REMOTE: &str = "git_host";
 
 /// The classification merge-train already computes for a branch, as a bucket.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,21 +100,21 @@ impl std::fmt::Display for TrainBucket {
 /// Where a write would land. Anything other than [`CANONICAL_REMOTE`] is
 /// outward.
 ///
-/// Serializes as the tagged form (`"git-host"`, or `{"public_forge":{"host":…}}`)
+/// Serializes as the tagged form (`"git_host"`, or `{"public_forge":{"host":…}}`)
 /// because that is what the SOP's declared output contract says.
 ///
 /// Deserializes from EITHER that tagged form **or a plain remote string**, because
 /// a remote is what the merge-train engine has: `record.target` in the input
-/// contract is a string (`"git-host"`, `"gitlab.com"`,
+/// contract is a string (`"git_host"`, `"gitlab.com"`,
 /// `"https://oauth2:…@gitlab.com/group/proj.git"`), and deriving alone accepted the
-/// literal `"git-host"` while rejecting every other remote the executor actually
+/// literal `"git_host"` while rejecting every other remote the executor actually
 /// sends — so a real payload failed to parse and the decision could never have run
 /// outside the one case the unit tests happened to use.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TrainTarget {
     /// The operator's own canonical bare repo.
-    git-host,
+    GitHost,
     /// A public forge.
     PublicForge { host: String },
     /// Any other remote, named.
@@ -265,9 +265,9 @@ impl TrainTarget {
         let host = remote_host(name);
         if matches!(
             host.as_str(),
-            CANONICAL_REMOTE | "argonas_bare" | "git-host-bare"
+            CANONICAL_REMOTE | "argonas_bare" | "git_host-bare"
         ) {
-            return TrainTarget::git-host;
+            return TrainTarget::GitHost;
         }
         for (candidate, canonical) in PUBLIC_FORGE_HOSTS {
             if host == candidate {
@@ -289,7 +289,7 @@ impl TrainTarget {
     }
 
     pub fn is_argonas(&self) -> bool {
-        matches!(self, TrainTarget::git-host)
+        matches!(self, TrainTarget::GitHost)
     }
 
     /// Whether a write here leaves the fleet.
@@ -304,7 +304,7 @@ impl TrainTarget {
             "pr_open"
         } else {
             match self {
-                TrainTarget::git-host => unreachable!("GIT-HOST is not outward"),
+                TrainTarget::GitHost => unreachable!("GIT_HOST is not outward"),
                 _ => "push_public_forge",
             }
         }
@@ -369,7 +369,7 @@ pub struct TrainFacts {
     /// says otherwise.**
     ///
     /// Named for what it gates rather than for the case it was first written
-    /// against: merge-train writes only GIT-HOST directly, so every other remote — a
+    /// against: merge-train writes only GIT_HOST directly, so every other remote — a
     /// public forge or a private one — is outward by definition, and this decides
     /// whether the engine asks for it at all. Gating only the forges would leave the
     /// private remotes ungated by anything.
@@ -425,7 +425,7 @@ impl TrainFacts {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "decision", rename_all = "snake_case")]
 pub enum TrainDecision {
-    /// Advance `main` to this sha on GIT-HOST. The only write merge-train makes
+    /// Advance `main` to this sha on GIT_HOST. The only write merge-train makes
     /// without an operator.
     FastForward { sha: String, target: String },
     /// Wait for the cadence. Nothing is recorded as done.
@@ -493,7 +493,7 @@ pub struct TrainOutcome {
     /// and why" is the thing the old `run failed` warning lost.
     #[serde(default)]
     pub recorded_failures: Vec<String>,
-    /// True when the decision writes to GIT-HOST without an operator. The routing
+    /// True when the decision writes to GIT_HOST without an operator. The routing
     /// language compares scalars, so this cannot be inferred from the decision
     /// name by the SOP.
     pub needs_dispatch: bool,
@@ -660,7 +660,7 @@ pub fn decide(facts: &TrainFacts) -> TrainOutcome {
 
 fn describe_target(record: &TrainRecord) -> String {
     match &record.target {
-        TrainTarget::git-host => CANONICAL_REMOTE.to_string(),
+        TrainTarget::GitHost => CANONICAL_REMOTE.to_string(),
         TrainTarget::PublicForge { host } => host.clone(),
         TrainTarget::Other { name } => name.clone(),
     }
@@ -798,12 +798,12 @@ mod tests {
     /// nobody's approval.
     #[test]
     fn a_fast_forward_to_argonas_is_the_only_unattended_write() {
-        let outcome = decide(&facts(record(TrainBucket::FastForward, "git-host")));
+        let outcome = decide(&facts(record(TrainBucket::FastForward, "git_host")));
         assert_eq!(
             outcome.decision,
             TrainDecision::FastForward {
                 sha: "abc123".to_string(),
-                target: "git-host".to_string(),
+                target: "git_host".to_string(),
             }
         );
         assert_eq!(outcome.repo, "graeae-hive");
@@ -866,7 +866,7 @@ mod tests {
         // A fast-forward: the only bucket that could land as it stands, and so the
         // only one a merge request can honestly be about. Every other bucket is a
         // human's salvage job and is held whatever the target and the MR flag.
-        let mut row = record(TrainBucket::FastForward, "git-host");
+        let mut row = record(TrainBucket::FastForward, "git_host");
         row.opens_mr = true;
         let mut facts = facts(row.clone());
         let held = decide(&facts);
@@ -881,7 +881,7 @@ mod tests {
         assert_eq!(
             routed.decision.kind(),
             "route_outward",
-            "an MR even to GIT-HOST leaves the operator's approval path"
+            "an MR even to GIT_HOST leaves the operator's approval path"
         );
         let TrainDecision::RouteOutward { kind, .. } = &routed.decision else {
             panic!("expected an outward route");
@@ -892,7 +892,7 @@ mod tests {
     /// Rule 1, the cadence floor, its boundaries, and the push-event exemption.
     #[test]
     fn the_cadence_floor_defers_a_second_run_in_the_same_day() {
-        let mut facts = facts(record(TrainBucket::FastForward, "git-host"));
+        let mut facts = facts(record(TrainBucket::FastForward, "git_host"));
 
         facts.last_run_ago_secs = Some(MIN_INTERVAL_SECS - 1.0);
         let too_soon = decide(&facts);
@@ -930,7 +930,7 @@ mod tests {
     /// the difference between this SOP and a 5-minute timer.
     #[test]
     fn an_absent_floor_is_the_daily_default() {
-        let mut facts = facts(record(TrainBucket::FastForward, "git-host"));
+        let mut facts = facts(record(TrainBucket::FastForward, "git_host"));
         facts.min_interval_secs = None;
         assert_eq!(facts.interval(), MIN_INTERVAL_SECS);
 
@@ -960,7 +960,7 @@ mod tests {
     /// escalation — which is the whole point of the "run failed" complaint.
     #[test]
     fn a_repo_that_failed_this_cycle_is_escalated_with_its_reasons() {
-        let mut row = record(TrainBucket::FastForward, "git-host");
+        let mut row = record(TrainBucket::FastForward, "git_host");
         row.failures = vec![
             "GLTOK is not set".to_string(),
             "mirrors/pi-gen.git: fatal: unable to access remote".to_string(),
@@ -976,7 +976,7 @@ mod tests {
         assert!(outcome.decision.requires_operator());
 
         // A different repo's failure does not block this one.
-        let clean = decide(&facts(record(TrainBucket::FastForward, "git-host")));
+        let clean = decide(&facts(record(TrainBucket::FastForward, "git_host")));
         assert!(clean.recorded_failures.is_empty());
         assert!(clean.needs_dispatch);
     }
@@ -987,7 +987,7 @@ mod tests {
     fn recorded_failures_travel_on_every_outcome() {
         // A defer carries the array through — and the record must be CLEAN, because
         // a recorded failure outranks the cadence floor (asserted below).
-        let clean_row = record(TrainBucket::CherryPick, "git-host");
+        let clean_row = record(TrainBucket::CherryPick, "git_host");
         let mut facts = self::facts(clean_row.clone());
         facts.last_run_ago_secs = Some(1.0);
         let deferred = decide(&facts);
@@ -1014,7 +1014,7 @@ mod tests {
         );
 
         // And an empty array on the happy path is really empty, not borrowed.
-        let clean = decide(&self::facts(record(TrainBucket::FastForward, "git-host")));
+        let clean = decide(&self::facts(record(TrainBucket::FastForward, "git_host")));
         assert!(clean.recorded_failures.is_empty());
     }
 
@@ -1026,7 +1026,7 @@ mod tests {
             TrainBucket::Divergent,
             TrainBucket::Conflict,
         ] {
-            let mut row = record(bucket, "git-host");
+            let mut row = record(bucket, "git_host");
             row.behind = 12;
             row.clobbered = 3;
             let outcome = decide(&facts(row));
@@ -1044,7 +1044,7 @@ mod tests {
     /// Rule 6, and the other "refuse rather than guess" cases.
     #[test]
     fn no_merge_base_and_no_record_escalate() {
-        let no_base = decide(&facts(record(TrainBucket::NoBase, "git-host")));
+        let no_base = decide(&facts(record(TrainBucket::NoBase, "git_host")));
         let TrainDecision::Escalate { reason } = &no_base.decision else {
             panic!("expected an escalation: {no_base:?}");
         };
@@ -1056,7 +1056,7 @@ mod tests {
         assert!(!bare.needs_dispatch);
 
         // A fast-forward with no sha: the write would have nothing to write.
-        let mut row = record(TrainBucket::FastForward, "git-host");
+        let mut row = record(TrainBucket::FastForward, "git_host");
         row.sha = "   ".to_string();
         let outcome = decide(&facts(row));
         assert!(matches!(outcome.decision, TrainDecision::Escalate { .. }));
@@ -1066,7 +1066,7 @@ mod tests {
     /// Rule 3 in the negative: `done` is not a write.
     #[test]
     fn a_done_branch_is_a_no_action() {
-        let outcome = decide(&facts(record(TrainBucket::Done, "git-host")));
+        let outcome = decide(&facts(record(TrainBucket::Done, "git_host")));
         assert_eq!(outcome.decision, TrainDecision::NoAction);
         assert_eq!(outcome.repo, "graeae-hive");
         assert!(!outcome.needs_dispatch);
@@ -1076,13 +1076,13 @@ mod tests {
     }
 
     /// **The invariant the brief is about.** Under every combination, the decision
-    /// writes to git only on GIT-HOST, and every outward outcome names an action
+    /// writes to git only on GIT_HOST, and every outward outcome names an action
     /// kind rather than a push.
     #[test]
     fn merge_train_never_writes_outside_argonas() {
         for bucket in TrainBucket::ALL {
             for target in [
-                "git-host",
+                "git_host",
                 "gitlab",
                 "github",
                 "https://oauth2:tok@gitlab.com/group/proj.git",
@@ -1103,7 +1103,7 @@ mod tests {
                             assert_eq!(
                                 dest, CANONICAL_REMOTE,
                                 "{bucket} to {target} (mr={opens_mr}, opt_in={opt_in}) wrote \
-                                 outside GIT-HOST"
+                                 outside GIT_HOST"
                             );
                         }
                         if let TrainDecision::RouteOutward { kind, .. } = &outcome.decision {
@@ -1144,8 +1144,8 @@ mod tests {
             }
         );
         assert_eq!(
-            TrainTarget::parse("user@git-host:mnt/srv/git/x.git"),
-            TrainTarget::git-host
+            TrainTarget::parse("user@git_host:mnt/srv/git/x.git"),
+            TrainTarget::GitHost
         );
     }
 
@@ -1213,7 +1213,7 @@ mod tests {
     #[test]
     fn a_divergent_or_conflicting_branch_is_a_salvage_job_on_any_target() {
         for bucket in [TrainBucket::Divergent, TrainBucket::Conflict] {
-            for target in ["git-host", "gitlab.com", "private.internal"] {
+            for target in ["git_host", "gitlab.com", "private.internal"] {
                 for opens_mr in [false, true] {
                     for opt_in in [false, true] {
                         let mut row = record(bucket, target);
@@ -1279,7 +1279,7 @@ mod tests {
             "gitlab-backup",
             "my-github-remote",
             "origin",
-            "git-host-mirror",
+            "git_host-mirror",
         ] {
             let target = TrainTarget::parse(name);
             assert!(
@@ -1317,15 +1317,15 @@ mod tests {
 
     /// **The payload the EXECUTOR sends must deserialize.** `RepoOutcome.to_record()`
     /// in graeae-hive emits `target` as the remote NAME it was configured with —
-    /// `"git-host"`, `"gitlab.com"`, a URL — and the derived Deserialize accepted only
-    /// the literal `"git-host"`, so every other real payload failed to parse and this
+    /// `"git_host"`, `"gitlab.com"`, a URL — and the derived Deserialize accepted only
+    /// the literal `"git_host"`, so every other real payload failed to parse and this
     /// decision could never have run outside the one case the tests happened to use.
     /// The record is reproduced here field for field.
     #[test]
     fn the_executors_record_deserializes() {
         let payloads = [
             json!({"repo": "graeae-hive", "branch": "hive/x", "bucket": "fast_forward",
-                   "target": "git-host", "sha": "abc", "opens_mr": false, "ahead": 3,
+                   "target": "git_host", "sha": "abc", "opens_mr": false, "ahead": 3,
                    "behind": 0, "clobbered": 0, "failures": []}),
             json!({"repo": "graeae-hive", "branch": "hive/x", "bucket": "fast_forward",
                    "target": "gitlab.com", "sha": "abc", "opens_mr": false, "ahead": 3,
@@ -1368,7 +1368,7 @@ mod tests {
     /// claims about one repository. The record is the one git was run against.
     #[test]
     fn a_record_naming_another_repository_escalates() {
-        let mut row = record(TrainBucket::FastForward, "git-host");
+        let mut row = record(TrainBucket::FastForward, "git_host");
         row.repo = "graeae-hive".to_string();
         let mut facts = facts(row);
         facts.repo = "some-other-repo".to_string();
@@ -1388,7 +1388,7 @@ mod tests {
     }
 
     /// The opt-in gates EVERY outward request, because merge-train writes only
-    /// GIT-HOST directly — a private remote is outward by the same definition.
+    /// GIT_HOST directly — a private remote is outward by the same definition.
     #[test]
     fn the_opt_in_gates_every_outward_remote_not_only_the_forges() {
         let mut facts = facts(record(TrainBucket::FastForward, "private.internal"));
@@ -1431,8 +1431,8 @@ mod tests {
 
     #[test]
     fn target_parsing_treats_only_argonas_as_canonical() {
-        assert!(TrainTarget::parse("git-host").is_argonas());
-        assert!(TrainTarget::parse("  GIT-HOST  ").is_argonas());
+        assert!(TrainTarget::parse("git_host").is_argonas());
+        assert!(TrainTarget::parse("  GIT_HOST  ").is_argonas());
         assert!(TrainTarget::parse("argonas_bare").is_argonas());
         for name in ["gitlab", "GITLAB", "gitlab.com", "github", "origin", ""] {
             assert!(
@@ -1464,7 +1464,7 @@ mod tests {
     #[test]
     fn the_policy_constants_are_the_policy() {
         assert_eq!(MIN_INTERVAL_SECS, 86_400.0);
-        assert_eq!(CANONICAL_REMOTE, "git-host");
+        assert_eq!(CANONICAL_REMOTE, "git_host");
         assert_eq!(TrainBucket::ALL.len(), 6);
         for bucket in TrainBucket::ALL {
             assert!(!bucket.label().is_empty());
@@ -1493,7 +1493,7 @@ mod tests {
                     "repo": "graeae-hive",
                     "branch": "hive/wip",
                     "bucket": "fast_forward",
-                    "target": "git-host",
+                    "target": "git_host",
                     "sha": "deadbeef"
                 }
             }
@@ -1531,10 +1531,10 @@ mod tests {
     fn capability_output_satisfies_its_declared_schema() {
         let schema = MergeTrainDecideCapability.describe().output_schema.unwrap();
         let rows: Vec<TrainFacts> = vec![
-            facts(record(TrainBucket::FastForward, "git-host")),
-            facts(record(TrainBucket::Done, "git-host")),
+            facts(record(TrainBucket::FastForward, "git_host")),
+            facts(record(TrainBucket::Done, "git_host")),
             facts(record(TrainBucket::CherryPick, "gitlab")),
-            facts(record(TrainBucket::NoBase, "git-host")),
+            facts(record(TrainBucket::NoBase, "git_host")),
             TrainFacts::default(),
         ];
         for facts in rows {
