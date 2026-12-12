@@ -43,7 +43,7 @@ catalog! {
     SessionKillResult, SessionPromptParams, SessionPromptResult, SessionPromptAck,
     SessionConfigureParams,
     SessionConfigureResult, SessionCancelResult, TurnPhase, CancelCause, SessionStatusResult,
-    SessionGitBranchResult, SessionListParams,
+    SessionGitBranchResult, SessionReloadContextResult, SessionListParams,
     SessionListResult, SessionEntry, SessionMessagesResult, SessionMessagesParams,
     MessageEntryKind, MessageEntry, SessionStateResult, SessionDeleteResult, SessionOverrides,
     SessionSteerParams, SessionSteerResult, SessionAppendParams, SessionAppendResult,
