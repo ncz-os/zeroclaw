@@ -627,7 +627,7 @@ impl Tool for ShellTool {
 /// `background_reap` is the grace given to whatever the command left running in
 /// its own process group after a normal return before the hard sweep, or `None`
 /// when that sweep is disabled (skill tools, which never opted into it).
-pub(super) async fn run_shell_command(
+pub(crate) async fn run_shell_command(
     mut cmd: tokio::process::Command,
     timeout_secs: u64,
     memory_mb: u64,
