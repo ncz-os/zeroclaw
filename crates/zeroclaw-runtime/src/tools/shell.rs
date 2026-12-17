@@ -597,14 +597,13 @@ impl Tool for ShellTool {
             cmd.env("PATH", android_child_path(tui_path, &ambient));
         }
 
-        let mut result =
-            run_shell_command(
-                cmd,
-                self.timeout_secs,
-                self.security.shell_max_memory_mb,
-                self.background_reap,
-            )
-            .await;
+        let mut result = run_shell_command(
+            cmd,
+            self.timeout_secs,
+            self.security.shell_max_memory_mb,
+            self.background_reap,
+        )
+        .await;
 
         // The command ran inside an ephemeral workspace: any files it wrote are
         // invisible on the host and discarded at session end
