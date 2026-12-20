@@ -193,8 +193,8 @@ fn remote_host(name: &str) -> String {
 fn split_port(authority: &str) -> Option<(String, String)> {
     if let Some(rest) = authority.strip_prefix('[') {
         let close = rest.find(']')?;
-        let literal = format!("[{}]", &rest[..close]);
-        return match rest[close + 1..].strip_prefix(':') {
+        let literal = format!("[{}]", rest.get(..close)?);
+        return match rest.get(close + 1..)?.strip_prefix(':') {
             Some(port) if !port.is_empty() => Some((literal, port.to_string())),
             _ => Some((literal, String::new())),
         };
@@ -232,12 +232,13 @@ fn remote_authority(name: &str) -> String {
     // from cutting the literal at its own first colon.
     if let Some(rest) = without_userinfo.strip_prefix('[')
         && let Some(close) = rest.find(']')
+        && let Some(inside) = rest.get(..close)
+        && let Some(after) = rest.get(close + 1..)
     {
-        let literal = format!("[{}]", &rest[..close]);
-        let port = rest[close + 1..].split_once('/').map_or_else(
-            || rest[close + 1..].to_string(),
-            |(port, _)| port.to_string(),
-        );
+        let literal = format!("[{inside}]");
+        let port = after
+            .split_once('/')
+            .map_or_else(|| after.to_string(), |(port, _)| port.to_string());
         return match port.strip_prefix(':') {
             Some(port) if !port.is_empty() => format!("{literal}:{port}").to_ascii_lowercase(),
             _ => literal.to_ascii_lowercase(),
