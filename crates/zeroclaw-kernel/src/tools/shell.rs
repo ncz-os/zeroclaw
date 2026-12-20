@@ -154,7 +154,7 @@ fn signal_process_group(pgid: i32, signal: i32) {
 /// is `state`, `ppid`, then `pgrp`.
 #[cfg(any(target_os = "linux", target_os = "android"))]
 fn proc_stat_process_group(stat: &str) -> Option<i32> {
-    let after_comm = &stat[stat.rfind(')')? + 1..];
+    let after_comm = stat.get(stat.rfind(')')? + 1..)?;
     after_comm.split_whitespace().nth(2)?.parse().ok()
 }
 
