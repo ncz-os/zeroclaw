@@ -4095,6 +4095,7 @@ mod streaming_fallback_tests {
             ChatRequest {
                 messages: &user_message,
                 tools: None,
+                thinking_level: zeroclaw_api::current_native_thinking_level(),
                 thinking: zeroclaw_api::NATIVE_THINKING_OVERRIDE
                     .try_with(Clone::clone)
                     .ok()
