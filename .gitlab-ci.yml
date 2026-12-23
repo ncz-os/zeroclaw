@@ -26,6 +26,29 @@ rust-gate:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push"'
 
+# Exercise the encryption-enabled channel explicitly when its SDK or lock
+# changes; the workspace check alone does not run the Matrix lib tests.
+matrix-security-tests:
+  stage: check
+  image: rust:1
+  tags: [saas-linux-small-amd64]
+  variables:
+    CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
+    CARGO_TERM_COLOR: "always"
+    CARGO_PROFILE_TEST_DEBUG: "0"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq pkg-config libssl-dev >/dev/null
+  script:
+    - 'cargo test --locked -p zeroclaw-channels --no-default-features --features channel-matrix --lib matrix::'
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - Cargo.lock
+        - crates/zeroclaw-channels/Cargo.toml
+        - crates/zeroclaw-channels/src/matrix.rs
+        - crates/zeroclaw-channels/src/matrix/**/*
+        - .gitlab-ci.yml
+
 # RUSTSEC advisory scan. Runs on the daily schedule (and manual web runs), NOT on
 # every push, so a newly-published advisory-DB entry never blocks day-to-day merges
 # — a red scheduled pipeline surfaces in the MEDUSA nightly report instead. Reads
