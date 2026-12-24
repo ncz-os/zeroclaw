@@ -4234,6 +4234,7 @@ mod streaming_fallback_tests {
         };
 
         let user_message = [ChatMessage::user("go")];
+        let known_tool_names = std::collections::HashSet::new();
         let fut = call_provider(
             &ctx,
             &provider,
@@ -4254,7 +4255,7 @@ mod streaming_fallback_tests {
             zeroclaw_api::model_provider::ToolRoundPolicy::Batch,
             0,
             None,
-            &std::collections::HashSet::new(),
+            &known_tool_names,
         );
         tokio::pin!(fut);
         // Park the call so its step timer is armed, then fire the cancel
