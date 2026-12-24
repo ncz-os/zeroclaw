@@ -4254,6 +4254,7 @@ mod streaming_fallback_tests {
             zeroclaw_api::model_provider::ToolRoundPolicy::Batch,
             0,
             None,
+            &std::collections::HashSet::new(),
         );
         tokio::pin!(fut);
         // Park the call so its step timer is armed, then fire the cancel
