@@ -832,7 +832,7 @@ fn merge_train_writes_to_argonas_only() {
     assert_eq!(write.kind, SopStepKind::Checkpoint);
     let body = write.body.to_ascii_lowercase();
     assert!(
-        body.contains("git_host"),
+        body.contains("git-host"),
         "the write step must name GIT_HOST: {}",
         write.body
     );

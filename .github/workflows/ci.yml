@@ -1802,7 +1802,7 @@ jobs:
     name: Test (opt-in tools)
     needs: [master-debounce]
     if: ${{ !cancelled() && needs.master-debounce.result != 'failure' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ github.repository_owner == 'zeroclaw-labs' && 'blacksmith-8vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -1812,7 +1812,7 @@ jobs:
           components: clippy
       - uses: ./.github/actions/rust-cache
         with:
-          use-blacksmith: 'true'
+          use-blacksmith: ${{ github.repository_owner == 'zeroclaw-labs' }}
           shared-key: tool-features
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/master' }}
@@ -1862,7 +1862,7 @@ jobs:
     name: Test (CLI-only build)
     needs: [master-debounce]
     if: ${{ !cancelled() && needs.master-debounce.result != 'failure' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ github.repository_owner == 'zeroclaw-labs' && 'blacksmith-8vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     timeout-minutes: 45
     env:
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
@@ -1877,7 +1877,7 @@ jobs:
           targets: wasm32-wasip2
       - uses: ./.github/actions/rust-cache
         with:
-          use-blacksmith: 'true'
+          use-blacksmith: ${{ github.repository_owner == 'zeroclaw-labs' }}
           shared-key: cli-only
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/master' }}

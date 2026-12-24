@@ -61233,6 +61233,16 @@ allowed_users = []
         /// every section; an entry with dots is a full path in which `*`
         /// matches one map key or list element.
         const CREDENTIAL_SHAPED_NOT_SECRET: &[(&str, &str)] = &[
+            (
+                "sop.hive.bearer_token_env",
+                "the name of an environment variable",
+            ),
+            ("sop.hive.bearer_token_file", "a path to a token file"),
+            (
+                "sop.mnemos.bearer_token_env",
+                "the name of an environment variable",
+            ),
+            ("sop.mnemos.bearer_token_file", "a path to a token file"),
             ("max_tokens", "a token count"),
             ("max_context_tokens", "a token count"),
             ("chunk_max_tokens", "a token count"),
